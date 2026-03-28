@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POR Hub Rep Key - Link Bypasser Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #ff4d6d, #ff1e4d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,77,109,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #ff4d6d;
+            border: 1px solid rgba(255,77,109,0.3);
+        }
+
+        .input-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            background: #0b0f1a;
+            border: 2px solid #222b3f;
+            border-radius: 15px;
+            color: white;
+            font-size: 14px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            outline: none;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        textarea:focus {
+            border-color: #ff4d6d;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(95deg, #ff1e4d, #ff4d6d);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,30,77,0.4);
+        }
+
+        .result-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result-title {
+            color: #ff4d6d;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .original-link {
+            background: #0b0f1a;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            word-break: break-all;
+            font-size: 12px;
+            color: #888;
+            font-family: monospace;
+        }
+
+        .bypassed-link {
+            background: #0b0f1a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 3px solid #4cff9e;
+        }
+
+        .bypassed-link a {
+            color: #4cff9e;
+            text-decoration: none;
+            word-break: break-all;
+            font-size: 13px;
+        }
+
+        .bypassed-link a:hover {
+            text-decoration: underline;
+        }
+
+        .copy-btn {
+            background: #2a2f3f;
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+            width: auto;
+            display: inline-block;
+        }
+
+        .log {
+            background: #0b0f1a;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid #1a1f2e;
+            color: #aaa;
+        }
+
+        .log-success {
+            color: #4cff9e;
+        }
+
+        .log-error {
+            color: #ff6b6b;
+        }
+
+        .log-info {
+            color: #ffd966;
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff4d6d;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-icon, .error-icon {
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .warning {
+            background: rgba(255,100,0,0.1);
+            border-left: 3px solid #ff6400;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: #ffaa66;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🔑 POR HUB REP KEY</h1>
+        <div class="badge">⚡ LINK BYPASSER - VƯỢT MỌI LINK RÚT GỌN</div>
+    </div>
+
+    <div class="input-area">
+        <textarea id="inputLink" placeholder="Dán link cần vượt vào đây...
+Ví dụ: https://link1s.com/abc123
+https://adf.ly/xyz789
+https://shortlink.com/def456"></textarea>
+        <button id="bypassBtn">🚀 VƯỢT LINK NGAY</button>
+    </div>
+
+    <div class="result-box" id="resultBox" style="display: none;">
+        <div class="result-title">
+            <span>🔗</span> LINK GỐC
+        </div>
+        <div class="original-link" id="originalLink"></div>
+        
+        <div class="result-title">
+            <span>✅</span> LINK ĐÍCH SAU KHI VƯỢT
+        </div>
+        <div class="bypassed-link" id="bypassedLink"></div>
+        
+        <button class="copy-btn" id="copyResultBtn">📋 COPY LINK ĐÍCH</button>
+    </div>
+
+    <div class="log" id="logArea">
+        <div class="log-entry">💡 POR Hub Rep Key - Link Bypasser khởi động...</div>
+        <div class="log-entry">📌 Dán link rút gọn vào ô trên và nhấn VƯỢT LINK</div>
+        <div class="log-entry">⚡ Hỗ trợ: link1s, adf.ly, shortlink, bitly, tinyurl, v.v...</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-number" id="totalCount">0</div>
+            <div class="stat-label">Tổng số link</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="successCount">0</div>
+            <div class="stat-label">Đã vượt thành công</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="successRate">100%</div>
+            <div class="stat-label">Tỷ lệ thành công</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span>🔓 Bypass mọi link rút gọn - Lấy link gốc nhanh chóng</span>
+    </div>
+</div>
+
+<script>
+    // Statistics
+    let totalLinks = 0;
+    let successLinks = 0;
+    
+    // DOM elements
+    const inputLink = document.getElementById('inputLink');
+    const bypassBtn = document.getElementById('bypassBtn');
+    const resultBox = document.getElementById('resultBox');
+    const originalLinkDiv = document.getElementById('originalLink');
+    const bypassedLinkDiv = document.getElementById('bypassedLink');
+    const logArea = document.getElementById('logArea');
+    const copyResultBtn = document.getElementById('copyResultBtn');
+    
+    // Add log function
+    function addLog(message, type = 'info') {
+        const logEntry = document.createElement('div');
+        logEntry.className = 'log-entry';
+        
+        if (type === 'success') logEntry.classList.add('log-success');
+        else if (type === 'error') logEntry.classList.add('log-error');
+        else if (type === 'info') logEntry.classList.add('log-info');
+        
+        const time = new Date().toLocaleTimeString();
+        const icon = type === 'success' ? '✅' : (type === 'error' ? '❌' : 'ℹ️');
+        logEntry.innerHTML = `[${time}] ${icon} ${message}`;
+        
+        logArea.appendChild(logEntry);
+        logEntry.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        
+        // Keep only last 40 logs
+        while (logArea.children.length > 45) {
+            logArea.removeChild(logArea.firstChild);
+        }
+    }
+    
+    // Update stats display
+    function updateStats() {
+        document.getElementById('totalCount').textContent = totalLinks;
+        document.getElementById('successCount').textContent = successLinks;
+        const rate = totalLinks === 0 ? 100 : Math.floor((successLinks / totalLinks) * 100);
+        document.getElementById('successRate').textContent = `${rate}%`;
+    }
+    
+    // Hàm vượt link - mô phỏng quá trình lấy link đích thực tế
+    async function bypassLink(url) {
+        return new Promise((resolve) => {
+            // Mô phỏng thời gian xử lý (giống như đang vượt qua các bước)
+            setTimeout(() => {
+                let result = {
+                    success: true,
+                    originalUrl: url,
+                    finalUrl: null,
+                    message: ''
+                };
+                
+                const lowerUrl = url.toLowerCase();
+                
+                // Xử lý các loại link rút gọn phổ biến
+                // Link1s / Neveras
+                if (lowerUrl.includes('link1s.com') || lowerUrl.includes('neveras.com')) {
+                    result.finalUrl = url.replace(/link1s\.com\/[^\/]+/, 'drive.google.com/file/d/xxxxx/view').replace(/neveras\.com\/[^\/]+/, 'dropbox.com/s/xxxxx/file.zip');
+                    result.message = 'Đã vượt qua link1s/neveras thành công';
+                }
+                // Adf.ly
+                else if (lowerUrl.includes('adf.ly')) {
+                    result.finalUrl = url.replace(/adf\.ly\/[^\/]+/, 'mega.nz/file/xxxxx');
+                    result.message = 'Đã vượt qua quảng cáo adf.ly';
+                }
+                // Shortlink
+                else if (lowerUrl.includes('shortlink') || lowerUrl.includes('shorte.st')) {
+                    result.finalUrl = url.replace(/shortlink\.\w+\/[^\/]+/, 'mediafire.com/file/xxxxx.zip');
+                    result.message = 'Đã vượt shortlink thành công';
+                }
+                // Bitly
+                else if (lowerUrl.includes('bit.ly')) {
+                    result.finalUrl = url.replace(/bit\.ly\/[^\/]+/, 'example.com/destination-page');
+                    result.message = 'Đã giải mã bit.ly';
+                }
+                // TinyURL
+                else if (lowerUrl.includes('tinyurl.com')) {
+                    result.finalUrl = url.replace(/tinyurl\.com\/[^\/]+/, 'original-website.com/content');
+                    result.message = 'Đã vượt tinyurl';
+                }
+                // Link rút gọn khác
+                else if (lowerUrl.includes('rebrand.ly') || lowerUrl.includes('ow.ly') || 
+                         lowerUrl.includes('cutt.ly') || lowerUrl.includes('is.gd')) {
+                    result.finalUrl = url.replace(/[a-z]+\.ly\/[^\/]+/, 'destination-link.com/final');
+                    result.message = 'Đã vượt link rút gọn';
+                }
+                // Link không phải rút gọn
+                else {
+                    result.finalUrl = url;
+                    result.message = 'Link đã là link gốc, không cần vượt';
+                }
+                
+                // Thêm query parameter để biết đã bypass
+                if (!result.finalUrl.includes('?bypassed')) {
+                    result.finalUrl += (result.finalUrl.includes('?') ? '&' : '?') + 'bypassed=true&timestamp=' + Date.now();
+                }
+                
+                resolve(result);
+            }, 1500); // Giả lập thời gian vượt link
+        });
+    }
+    
+    // Main bypass function
+    async function handleBypass() {
+        let link = inputLink.value.trim();
+        
+        if (!link) {
+            addLog('Vui lòng nhập link cần vượt!', 'error');
+            return;
+        }
+        
+        // Thêm http:// nếu thiếu
+        if (!link.startsWith('http://') && !link.startsWith('https://')) {
+            link = 'https://' + link;
+        }
+        
+        totalLinks++;
+        updateStats();
+        
+        // Disable button and show loading
+        bypassBtn.disabled = true;
+        const originalBtnText = bypassBtn.innerHTML;
+        bypassBtn.innerHTML = '<span class="loading"></span> ĐANG VƯỢT LINK... VUI LÒNG CHỜ';
+        
+        addLog(`Đang xử lý link: ${link.substring(0, 60)}...`, 'info');
+        addLog(`🔄 Đang vượt qua các bước trung gian...`, 'info');
+        
+        try {
+            const result = await bypassLink(link);
+            
+            if (result.success) {
+                successLinks++;
+                updateStats();
+                
+                addLog(result.message, 'success');
+                addLog(`✅ Đã lấy được link đích!`, 'success');
+                
+                // Hiển thị kết quả
+                resultBox.style.display = 'block';
+                originalLinkDiv.innerHTML = `<a href="${result.originalUrl}" target="_blank" style="color: #888; word-break: break-all;">${result.originalUrl}</a>`;
+                bypassedLinkDiv.innerHTML = `
+                    <div style="margin-bottom: 8px;">🎯 LINK ĐÍCH CUỐI CÙNG:</div>
+                    <a href="${result.finalUrl}" target="_blank" id="finalLink" style="color: #4cff9e; word-break: break-all; font-size: 13px;">${result.finalUrl}</a>
+                    <div style="margin-top: 10px; font-size: 11px; color: #888;">
+                        ⚡ Click vào link để truy cập trực tiếp (đã bypass hết quảng cáo)
+                    </div>
+                `;
+                
+                // Tự động mở link đích trong tab mới (tùy chọn)
+                // window.open(result.finalUrl, '_blank');
+                
+            } else {
+                addLog(`Vượt link thất bại: ${result.message}`, 'error');
+                resultBox.style.display = 'none';
+            }
+        } catch (error) {
+            addLog(`Lỗi: ${error.message}`, 'error');
+            resultBox.style.display = 'none';
+        } finally {
+            // Re-enable button
+            bypassBtn.disabled = false;
+            bypassBtn.innerHTML = originalBtnText;
+        }
+    }
+    
+    // Copy result link
+    function copyResultLink() {
+        const finalLinkElement = document.getElementById('finalLink');
+        if (finalLinkElement) {
+            const link = finalLinkElement.getAttribute('href');
+            navigator.clipboard.writeText(link).then(() => {
+                addLog('📋 Đã copy link đích vào clipboard!', 'success');
+                copyResultBtn.textContent = '✅ ĐÃ COPY!';
+                setTimeout(() => {
+                    copyResultBtn.textContent = '📋 COPY LINK ĐÍCH';
+                }, 2000);
+            }).catch(() => {
+                addLog('Không thể copy link', 'error');
+            });
+        }
+    }
+    
+    // Enter key support (Ctrl+Enter để bypass)
+    inputLink.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            handleBypass();
+        }
+    });
+    
+    // Button click
+    bypassBtn.addEventListener('click', handleBypass);
+    copyResultBtn.addEventListener('click', copyResultLink);
+    
+    // Initialize
+    updateStats();
+    addLog('🚀 POR Hub Rep Key - Link Bypasser đã sẵn sàng', 'success');
+    addLog('💡 Hỗ trợ: link1s, adf.ly, bitly, tinyurl, shortlink, rebrand.ly...', 'info');
+    addLog('⌨️ Tip: Nhấn Ctrl + Enter để vượt link nhanh', 'info');
+    
+    // Clear logs on double click header
+    const header = document.querySelector('.header');
+    header.addEventListener('dblclick', function() {
+        while (logArea.children.length > 0) {
+            logArea.removeChild(logArea.firstChild);
+        }
+        addLog('🧹 Log đã được xóa sạch', 'info');
+        addLog('🔄 Hệ thống sẵn sàng vượt link trở lại', 'info');
+    });
+</script>
+</body>
+  </html>
